@@ -3,9 +3,10 @@
 <title>The Gringotts Audit</title>
 <meta name="claude:search" content="A replayable fraud detective game set in a goblin bank. Play a shared daily audit or endless random ones: read ledgers, question two goblin suspects who may lie, follow clues that unlock more clues, name the culprit, unmask the ringleader and sign an audit opinion. Practises forensic accounting, audit evidence, professional scepticism and writing findings.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e4eee3,#0f1a17);--paper:light-dark(#fcfefa,#192a25);--ink:light-dark(#14261f,#e6f1e9);--soft:light-dark(#466054,#a2baae);--rule:light-dark(#b4cbb8,#35503f);--hot:light-dark(#b93a10,#ff8f62);--btn:#b93a10;--good:light-dark(#1c6b45,#74d3a0);--pick:light-dark(#ffe6da,#46291b)}
+@supports not (color:light-dark(red,red)){:root{--bg:#e4eee3;--paper:#fcfefa;--ink:#14261f;--soft:#466054;--rule:#b4cbb8;--hot:#b93a10;--good:#1c6b45;--pick:#ffe6da}@media(prefers-color-scheme:dark){:root{--bg:#0f1a17;--paper:#192a25;--ink:#e6f1e9;--soft:#a2baae;--rule:#35503f;--hot:#ff8f62;--good:#74d3a0;--pick:#46291b}}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -113,7 +114,10 @@ footer{color:var(--soft);font-size:16px}
 <footer class="in"><p>Unofficial fan project. Not linked to J.K. Rowling or Warner Bros.</p></footer>
 <div id="peek" role="status"><p></p><svg viewBox="410 185 390 215" aria-hidden="true"><use href="#fire"/><use href="#dh"/></svg></div>
 <script>
-{
+window.addEventListener('error',function(e){var a=document.getElementById('app');if(!a||a.innerHTML)return;var p=document.createElement('p');p.textContent='The game could not start in this browser. Please update your phone or try another browser. Error: '+(e.message||'unknown')+' (line '+(e.lineno||0)+':'+(e.colno||0)+') '+navigator.userAgent;a.appendChild(p)});
+</script>
+<script>
+(()=>{
 /*calc*/
 const HOURS=3,ASKS=4,MAT=1000,CLEAN=3,MAX=700;
 function rng(seed){let a=2166136261;for(const c of String(seed)){a^=c.charCodeAt(0);a=Math.imul(a,16777619)}return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -432,8 +436,10 @@ $('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.a==='home'){st.seed=null;st.runs=[];st.c=0;load();err='';draw();scrollTo(0,0)}
  else if(d.a==='mark')mark();
  else if(d.a==='copy'){const t=`The Gringotts Audit, ${st.mode==='daily'?'no. '+dayNo(st.seed):'random audit'}\n${CS.map((c,i)=>{const s=sc(i).total;return s>=80?'🟩':s>=40?'🟨':'🟥'}).join('')}${st.bird===M.who?'🪶':''} ${total()}/${MAX}, ${rank(total())}`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('cp').textContent='Copied.',()=>$('cp').textContent=t)}});
-const start=d=>{let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('mossgate-v3'))}catch(e){}if(s&&s.v!==3)s=null;if(s&&Array.isArray(s.runs)&&(!s.seed||s.runs.length===5))st={...st,...s};load();sndBtn();motion();draw()};
+const FRESH=JSON.stringify(st);
+const boot=d=>{let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('mossgate-v3'))}catch(e){}if(s&&s.v!==3)s=null;if(s&&Array.isArray(s.runs)&&(!s.seed||s.runs.length===5))st={...st,...s};load();sndBtn();motion();draw()};
+const start=d=>{try{boot(d)}catch(e){try{localStorage.removeItem('mossgate-v3')}catch(x){}st=JSON.parse(FRESH);boot()}};
 const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({st}));start(h&&h.data);if(h&&h.ready)h.ready(start);
 const u=window.claude&&window.claude.use;if(u)u('sample').then(s=>{S=s;if(s)draw()}).catch(()=>{});
-}
+})();
 </script></body></html>
